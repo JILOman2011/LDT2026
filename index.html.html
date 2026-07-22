@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JIL Oman LDT 2026 — Exam Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Source+Sans+3:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1E2A44;
+    --ink-soft:#3A4A6B;
+    --parchment:#FAF6EC;
+    --parchment-2:#F1EAD9;
+    --card:#FFFFFF;
+    --gold:#B8863C;
+    --gold-dark:#8C641F;
+    --gold-bg:#FBF1DE;
+    --green:#3F6B4F;
+    --green-bg:#E7F0E9;
+    --red:#8B3A3A;
+    --red-bg:#F5E7E5;
+    --line:#DCD2B9;
+    --text-secondary:#5B6472;
+    --text-muted:#8A8F9C;
+    --radius:10px;
+    --font-display:'Fraunces',Georgia,serif;
+    --font-body:'Source Sans 3',-apple-system,BlinkMacSystemFont,sans-serif;
+    --font-mono:'IBM Plex Mono',monospace;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--parchment);
+    color:var(--ink);
+    font-family:var(--font-body);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    background-image:
+      linear-gradient(var(--parchment-2) 1px, transparent 1px);
+    background-size: 100% 44px;
+    opacity:.35;
+    pointer-events:none;
+    z-index:0;
+  }
+  .wrap{
+    position:relative; z-index:1;
+    max-width:760px;
+    margin:0 auto;
+    padding:32px 20px 80px;
+  }
+  header.site{
+    display:flex; align-items:center; justify-content:space-between;
+    gap:12px;
+    margin-bottom:28px;
+  }
+  .brand{
+    display:flex; align-items:center; gap:12px;
+  }
+  .brand .mark{
+    width:40px; height:40px; border-radius:50%;
+    border:1.5px solid var(--gold);
+    display:flex; align-items:center; justify-content:center;
+    font-family:var(--font-display); font-weight:600; font-size:16px;
+    color:var(--gold-dark);
+    flex-shrink:0;
+  }
+  .brand .name{
+    font-family:var(--font-display); font-weight:600; font-size:17px;
+    color:var(--ink);
+  }
+  .brand .sub{
+    font-size:12.5px; color:var(--text-secondary);
+  }
+
+  .stepper{
+    display:flex; align-items:center; gap:6px;
+    margin-bottom:26px;
+  }
+  .step{
+    display:flex; align-items:center; gap:8px; flex:1;
+  }
+  .step .dot{
+    width:26px; height:26px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-family:var(--font-mono); font-size:11.5px; font-weight:500;
+    border:1.5px solid var(--line);
+    color:var(--text-muted);
+    background:var(--card);
+    flex-shrink:0;
+  }
+  .step.active .dot{ border-color:var(--gold); color:var(--gold-dark); background:var(--gold-bg); }
+  .step.done .dot{ border-color:var(--green); color:#fff; background:var(--green); }
+  .step .label{
+    font-size:12.5px; color:var(--text-muted); white-space:nowrap;
+  }
+  .step.active .label{ color:var(--ink); font-weight:500; }
+  .step .rule{ flex:1; height:1px; background:var(--line); margin:0 4px; }
+
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:28px 28px 26px;
+  }
+  h1.page-title{
+    font-family:var(--font-display); font-weight:600;
+    font-size:26px; margin:0 0 6px;
+    color:var(--ink);
+  }
+  p.page-sub{
+    font-size:14.5px; color:var(--text-secondary); margin:0 0 24px;
+  }
+
+  label.field-label{
+    display:block; font-size:13px; font-weight:600; color:var(--ink-soft);
+    margin:0 0 6px; letter-spacing:.01em;
+  }
+  .field{ margin-bottom:18px; }
+  input[type=text], input[type=email], input[type=tel], select, textarea{
+    width:100%;
+    font-family:var(--font-body);
+    font-size:15px;
+    padding:11px 13px;
+    border:1px solid var(--line);
+    border-radius:8px;
+    background:#FFFDF8;
+    color:var(--ink);
+    outline:none;
+    transition:border-color .15s;
+  }
+  textarea{ resize:vertical; min-height:90px; line-height:1.55; }
+  input:focus, select:focus, textarea:focus{
+    border-color:var(--gold);
+    box-shadow:0 0 0 3px var(--gold-bg);
+  }
+  .field.error input, .field.error select{
+    border-color:var(--red);
+  }
+  .field-error-msg{
+    font-size:12.5px; color:var(--red); margin-top:5px; display:none;
+  }
+  .field.error .field-error-msg{ display:block; }
+  .hint{ font-size:12px; color:var(--text-muted); margin-top:5px; }
+
+  .btn{
+    font-family:var(--font-body);
+    font-size:14.5px; font-weight:600;
+    padding:12px 22px;
+    border-radius:8px;
+    border:1.5px solid var(--ink);
+    background:var(--ink);
+    color:#fff;
+    cursor:pointer;
+    transition:opacity .15s, transform .1s;
+  }
+  .btn:hover{ opacity:.88; }
+  .btn:active{ transform:scale(0.98); }
+  .btn.secondary{
+    background:transparent; color:var(--ink); border-color:var(--line);
+  }
+  .btn.secondary:hover{ background:var(--parchment-2); }
+  .btn:disabled{ opacity:.45; cursor:not-allowed; }
+  .btn-row{ display:flex; justify-content:space-between; align-items:center; margin-top:26px; gap:12px; }
+  .btn-row .right{ display:flex; gap:10px; }
+
+  .exam-head{
+    border-bottom:1px solid var(--line);
+    padding-bottom:16px; margin-bottom:20px;
+  }
+  .exam-head .kicker{
+    font-family:var(--font-mono); font-size:11.5px; letter-spacing:.06em;
+    text-transform:uppercase; color:var(--gold-dark); margin-bottom:6px;
+  }
+  .exam-head h1{ margin:0 0 6px; }
+  .exam-head .meta{ font-size:13px; color:var(--text-secondary); }
+
+  .progress-bar{
+    position:sticky; top:0; z-index:5;
+    background:var(--parchment);
+    padding:10px 0 14px;
+    margin-bottom:6px;
+  }
+  .progress-track{
+    height:6px; border-radius:4px; background:var(--parchment-2);
+    overflow:hidden; border:1px solid var(--line);
+  }
+  .progress-fill{
+    height:100%; background:var(--gold); width:0%;
+    transition:width .2s;
+  }
+  .progress-text{
+    font-size:12px; color:var(--text-secondary); margin-top:6px;
+    display:flex; justify-content:space-between;
+  }
+
+  .part-title{
+    font-family:var(--font-display); font-weight:600; font-size:18px;
+    margin:30px 0 4px; color:var(--ink);
+    display:flex; align-items:baseline; gap:8px;
+  }
+  .part-title .points{ font-size:12px; font-weight:500; color:var(--text-muted); font-family:var(--font-body); }
+  .part-instr{ font-size:13px; color:var(--text-secondary); margin:0 0 16px; }
+
+  .q{
+    border-top:1px solid var(--line);
+    padding:18px 0;
+  }
+  .q:first-of-type{ border-top:none; }
+  .q .qnum{
+    font-family:var(--font-mono); font-size:12px; color:var(--gold-dark);
+    margin-bottom:6px; font-weight:500;
+  }
+  .q .qtext{
+    font-size:15.5px; color:var(--ink); margin-bottom:12px; font-weight:500;
+  }
+  .opts{ display:flex; flex-direction:column; gap:8px; }
+  .opt{
+    display:flex; align-items:flex-start; gap:10px;
+    padding:10px 12px;
+    border:1px solid var(--line);
+    border-radius:8px;
+    cursor:pointer;
+    background:#FFFDF8;
+    transition:border-color .15s, background .15s;
+  }
+  .opt:hover{ border-color:var(--gold); }
+  .opt.selected{ border-color:var(--gold); background:var(--gold-bg); }
+  .opt input{ margin-top:2px; accent-color:var(--gold-dark); flex-shrink:0; }
+  .opt .otext{ font-size:14.5px; }
+  .opt .oletter{ font-family:var(--font-mono); font-weight:500; color:var(--text-muted); margin-right:2px; }
+
+  .tf-row{ display:flex; gap:10px; }
+  .tf-row .opt{ flex:1; justify-content:center; text-align:center; }
+
+  .essay textarea{ width:100%; }
+  .essay .qtext{ margin-bottom:4px; }
+  .essay .ptshint{ font-size:12px; color:var(--text-muted); margin-bottom:10px; }
+
+  .review-item{
+    border-top:1px solid var(--line);
+    padding:14px 0;
+    display:grid; grid-template-columns:1fr; gap:4px;
+  }
+  .review-item:first-of-type{ border-top:none; }
+  .review-item .rqtext{ font-size:14.5px; color:var(--ink); font-weight:500; }
+  .review-item .rans{ font-size:14px; color:var(--text-secondary); }
+  .review-item .rans.unanswered{ color:var(--red); font-style:italic; }
+  .review-item .redit{
+    font-size:12px; color:var(--gold-dark); cursor:pointer; text-decoration:underline;
+    justify-self:start; margin-top:2px;
+  }
+
+  .summary-box{
+    background:var(--parchment-2);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:16px 18px;
+    margin-bottom:22px;
+    display:flex; justify-content:space-between; flex-wrap:wrap; gap:14px;
+  }
+  .summary-box .stat .n{ font-family:var(--font-mono); font-size:20px; font-weight:500; }
+  .summary-box .stat .l{ font-size:11.5px; color:var(--text-secondary); text-transform:uppercase; letter-spacing:.04em; }
+  .summary-box .stat.warn .n{ color:var(--red); }
+
+  .seal{
+    width:96px; height:96px; border-radius:50%;
+    border:2.5px solid var(--gold);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    margin:0 auto 20px;
+    position:relative;
+  }
+  .seal::before{
+    content:""; position:absolute; inset:6px; border-radius:50%;
+    border:1px dashed var(--gold);
+  }
+  .seal .sn{ font-family:var(--font-mono); font-weight:500; font-size:22px; color:var(--gold-dark); }
+  .seal .sl{ font-family:var(--font-mono); font-size:9px; color:var(--gold-dark); letter-spacing:.05em; }
+
+  .submitted-center{ text-align:center; padding:10px 0 6px; }
+  .submitted-center h1{ margin-bottom:8px; }
+  .submitted-center p{ color:var(--text-secondary); font-size:14.5px; max-width:440px; margin:0 auto 6px; }
+
+  .banner{
+    border-radius:8px; padding:12px 14px; font-size:13.5px;
+    margin-bottom:18px; display:flex; gap:10px; align-items:flex-start;
+  }
+  .banner.info{ background:var(--gold-bg); color:var(--gold-dark); border:1px solid var(--gold); }
+  .banner.error{ background:var(--red-bg); color:var(--red); border:1px solid var(--red); }
+  .banner.success{ background:var(--green-bg); color:var(--green); border:1px solid var(--green); }
+
+  footer.site{
+    text-align:center; margin-top:36px; font-size:12px; color:var(--text-muted);
+  }
+
+  @media (max-width:600px){
+    .card{ padding:20px 18px; }
+    h1.page-title{ font-size:22px; }
+    .step .label{ display:none; }
+    .brand .sub{ display:none; }
+    .tf-row{ flex-direction:column; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="brand">
+      <div class="mark">JIL</div>
+      <div>
+        <div class="name">Jesus Is Lord Church — Oman</div>
+        <div class="sub">Leadership training exam portal</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="stepper" id="stepper"></div>
+
+  <div class="card" id="app"></div>
+
+  <footer class="site">Your answers, the correct answers, and your score are emailed to you and to your teacher when you submit.</footer>
+</div>
+
+<script>
+const CONFIG = {
+  SCRIPT_URL: "https://script.google.com/macros/s/AKfycbwCrzqM3Pofzm0ega_hiyZcfbxF7qUrSCJ8NHibG8aNbtG8RlYYdHuEjdVudCaldx4q/exec",
+  TEACHER_EMAIL: "jesusislordoman2011@gmail.com"
+};
+
+const EXAMS = {"bbs": {"title": "Basic Bible Seminars — Final Examination", "subtitle": "Covers Seminars 1–13: Salvation, Christian Growth, Word of God, Prayer, Quiet Time, Fasting, Faith, Soul Winning, Christian Stewardship, Your Own Local Church, Love/Courtship/Marriage, Baptism in the Holy Spirit, and Divine Healing", "mc": [{"id": "mc1", "q": "According to Romans 3:10 and 3:23, what does the Bible say about all people?", "opts": ["Everyone is righteous", "Everyone is a sinner", "Everyone is saved already", "Everyone is holy"], "ans": "B"}, {"id": "mc2", "q": "According to Romans 6:23, what is the wages of sin?", "opts": ["Sickness", "Poverty", "Death", "Shame"], "ans": "C"}, {"id": "mc3", "q": "According to John 14:6, Jesus described Himself as:", "opts": ["A prophet only", "The way, the truth, and the life", "A good teacher", "One of many paths to God"], "ans": "B"}, {"id": "mc4", "q": "Which of the following is one of the 5 Steps to Christian Growth taught in Seminar #2?", "opts": ["Fasting", "Prayer", "Tithing", "Baptism"], "ans": "B"}, {"id": "mc5", "q": "According to James 1:22, believers should be:", "opts": ["Hearers only", "Doers of the Word, not hearers only", "Speakers only", "Judges of others"], "ans": "B"}, {"id": "mc6", "q": "According to Hebrews 10:24-25, believers are encouraged to:", "opts": ["Isolate themselves for prayer", "Meet together and encourage one another", "Avoid church gatherings", "Fast continuously"], "ans": "B"}, {"id": "mc7", "q": "How many books are in the Old Testament?", "opts": ["27", "66", "39", "12"], "ans": "C"}, {"id": "mc8", "q": "How many total books make up the Bible?", "opts": ["39", "27", "66", "73"], "ans": "C"}, {"id": "mc9", "q": "According to 2 Timothy 3:16-17, Scripture is useful so that a believer may be:", "opts": ["Entertained", "Thoroughly equipped for every good work", "Wealthy", "Famous"], "ans": "B"}, {"id": "mc10", "q": "In the pattern for prayer taught in the seminar (A-C-T-S), what does the \"C\" stand for?", "opts": ["Compassion", "Confession", "Celebration", "Commitment"], "ans": "B"}, {"id": "mc11", "q": "According to Matthew 6:6, where should a believer pray?", "opts": ["In the marketplace", "On a street corner", "In the closet / secret place", "On a mountaintop only"], "ans": "C"}, {"id": "mc12", "q": "According to 1 Thessalonians 5:17, how often should a believer pray?", "opts": ["Once a week", "Continually / always", "Only on Sundays", "Only in emergencies"], "ans": "B"}, {"id": "mc13", "q": "Quiet Time is best described in the seminar as:", "opts": ["Time spent watching television", "Quality time a believer gives to know God better", "Time for social media", "Time reserved for work"], "ans": "B"}, {"id": "mc14", "q": "A \"Normal Fast\" is defined as:", "opts": ["Abstaining from food but not from water", "Abstaining from both food and water", "Abstaining from only one meal", "Eating only fruits"], "ans": "A"}, {"id": "mc15", "q": "Which type of fast involves abstaining from both food and water?", "opts": ["Partial Fast", "Normal Fast", "Absolute Fast", "Weekly Fast"], "ans": "C"}, {"id": "mc16", "q": "According to the seminar, how should a believer begin fasting?", "opts": ["With a very long fast right away", "On a small scale and gradually increase", "Fasting for 40 days immediately", "Without any preparation"], "ans": "B"}, {"id": "mc17", "q": "According to Romans 10:17, how does faith come?", "opts": ["By works", "By hearing the Word of God", "By sight", "By feelings alone"], "ans": "B"}, {"id": "mc18", "q": "Soul winning is defined in the seminar as:", "opts": ["Arguing to prove a point", "A definite effort to lead a person to accept Jesus Christ as Lord and Savior", "Collecting church donations", "Preaching in a stadium only"], "ans": "B"}, {"id": "mc19", "q": "In the A-B-C of Salvation, what does \"B\" stand for?", "opts": ["Baptism", "Believe that Jesus died for you", "Be good", "Bring an offering"], "ans": "B"}, {"id": "mc20", "q": "According to the seminar, a Christian steward is one who:", "opts": ["Owns all his possessions outright", "Manages and takes care of what belongs to someone else (God)", "Ignores his responsibilities", "Gives nothing away"], "ans": "B"}, {"id": "mc21", "q": "According to Malachi 3:10, tithing means giving what percentage of our income to the Lord?", "opts": ["5%", "10%", "15%", "20%"], "ans": "B"}, {"id": "mc22", "q": "The Greek word \"ecclesia\" (church) means:", "opts": ["A building", "The called-out ones", "A denomination", "A ceremony"], "ans": "B"}, {"id": "mc23", "q": "According to the seminar, joining a local church:", "opts": ["Guarantees salvation", "Does not by itself save a soul", "Replaces the need for salvation", "Is optional for spiritual growth"], "ans": "B"}, {"id": "mc24", "q": "According to 1 Corinthians 13, which of the following is NOT a quality of true love?", "opts": ["Patient", "Envious", "Trusting", "Hopeful"], "ans": "B"}, {"id": "mc25", "q": "Which kind of love, according to the seminar, refers to Divine Love bestowed by God alone?", "opts": ["Eros", "Storge", "Phileo", "Agape"], "ans": "D"}, {"id": "mc26", "q": "According to 2 Corinthians 6:14, a believer should not be:", "opts": ["Generous", "Equally yoked with an unbeliever", "Prayerful", "Patient"], "ans": "B"}, {"id": "mc27", "q": "According to Acts 2, what outward manifestation is given as evidence of the baptism in the Holy Spirit?", "opts": ["Weeping", "Speaking with tongues", "Fasting", "Silence"], "ans": "B"}, {"id": "mc28", "q": "The baptism in the Holy Spirit is described in the seminar as:", "opts": ["The same experience as salvation", "A separate and subsequent experience after conversion", "Unnecessary for believers", "Only for church leaders"], "ans": "B"}, {"id": "mc29", "q": "According to the seminar, healing the sick is described as:", "opts": ["A sign of weak faith", "God's work and for His glory", "Unbiblical", "Only for Old Testament times"], "ans": "B"}, {"id": "mc30", "q": "Which of the following is listed as a condition for healing?", "opts": ["Doubt", "Faith", "Selfishness", "Isolation"], "ans": "B"}], "tf": [{"id": "tf1", "s": "According to the Bible, every person is a sinner.", "ans": false}, {"id": "tf2", "s": "Salvation can be earned through good works alone.", "ans": false}, {"id": "tf3", "s": "Fellowship with other believers is unnecessary once a person is saved.", "ans": false}, {"id": "tf4", "s": "The New Testament of the Bible has 39 books.", "ans": false}, {"id": "tf5", "s": "Unbelief can hinder a believer's prayers, according to James 1:6-7.", "ans": true}, {"id": "tf6", "s": "Quiet Time helps a believer become sensitive to the presence of God.", "ans": true}, {"id": "tf7", "s": "Fasting is optional and not really part of the Christian life.", "ans": false}, {"id": "tf8", "s": "Faith originates directly from God's Word.", "ans": true}, {"id": "tf9", "s": "A soul winner should be filled with the Holy Spirit.", "ans": true}, {"id": "tf10", "s": "According to the seminar, time, talents, and money are all responsibilities entrusted to believers.", "ans": true}, {"id": "tf11", "s": "According to the seminar, it is important for every believer to belong to a local church.", "ans": true}, {"id": "tf12", "s": "Joining a church guarantees a person's salvation.", "ans": false}, {"id": "tf13", "s": "According to the seminar, believers are encouraged to date or marry unbelievers.", "ans": false}, {"id": "tf14", "s": "The baptism in the Holy Spirit is the same thing as salvation.", "ans": false}, {"id": "tf15", "s": "According to the seminar, God still heals today because Jesus is the same yesterday, today, and forever.", "ans": true}], "essay": [{"id": "es1", "prompt": "According to the seminar on Baptism in the Holy Spirit, its nature has two aspects. Name them.", "pts": 2, "key": "Outward manifestation / Inward experience"}, {"id": "es2", "prompt": "According to the seminar on Christian Stewardship, believers are entrusted with three things to manage. Name them.", "pts": 3, "key": "Time, Talents, Money"}]}, "sol2": {"title": "School of Leaders 2 — Final Examination", "subtitle": "Jesus Is Lord Church — Leadership Seminars (JIL12), Lessons 1–10: Intercession, Evangelism, and Christian Service", "mc": [{"id": "mc1", "q": "What is the Biblical Foundation for \"Intercession 1: Definition and Examples\"?", "opts": ["Jeremiah 33:3", "Matthew 26:41", "Romans 8:26", "Zechariah 7:5"], "ans": "A"}, {"id": "mc2", "q": "According to the lesson, what do the Hebrew \"Paga\" and Greek \"Enteuxis\" both mean?", "opts": ["\"To fast\"", "\"To meet a person\"", "\"To judge\"", "\"To forgive\""], "ans": "B"}, {"id": "mc3", "q": "Which of the following is listed as a biblical example of intercession?", "opts": ["Abraham", "Cain", "Judas", "Herod"], "ans": "A"}, {"id": "mc4", "q": "What is the Biblical Foundation for \"Victory through Prayer\"?", "opts": ["Matthew 26:41", "Jeremiah 33:3", "Romans 8:26", "James 4:7"], "ans": "A"}, {"id": "mc5", "q": "According to the lesson, which of these is one of the \"prayers that are never wasted\"?", "opts": ["Prayer for a harvest of souls", "Prayer for personal wealth", "Prayer for fame", "Prayer for revenge"], "ans": "A"}, {"id": "mc6", "q": "According to James 4:7, what happens when we resist the devil?", "opts": ["He attacks harder", "He flees from us", "He disappears forever", "Nothing happens"], "ans": "B"}, {"id": "mc7", "q": "According to the lesson, what are the two basic spiritual disciplines connected to intercession?", "opts": ["Singing and dancing", "Fasting and God's Word", "Fasting and silence", "Giving and serving"], "ans": "B"}, {"id": "mc8", "q": "According to Zechariah 7:5, fasting should ultimately be done for whom?", "opts": ["For self", "For God", "For friends", "For the church only"], "ans": "B"}, {"id": "mc9", "q": "According to Romans 10:17, how does faith come?", "opts": ["By hearing the word of God", "By fasting alone", "By works", "By tradition"], "ans": "A"}, {"id": "mc10", "q": "What is the Biblical Foundation for \"Prayer and the Holy Spirit\"?", "opts": ["Romans 8:26", "John 17:15-21", "Daniel 9:1-9", "Isaiah 37:5-38"], "ans": "A"}, {"id": "mc11", "q": "According to the lesson, what does the Holy Spirit give to your prayer?", "opts": ["Depth, power, and special faith", "Confusion", "Delay", "Silence"], "ans": "A"}, {"id": "mc12", "q": "According to the lesson, what will the Holy Spirit call you to in moments of crisis?", "opts": ["Silence", "Prayer", "Fasting only", "Isolation"], "ans": "B"}, {"id": "mc13", "q": "What is the Biblical Foundation for \"Evangelism 1: Definition & Evidence\"?", "opts": ["Matthew 28:19", "Acts 4:12", "Luke 15", "1 Peter 1:18"], "ans": "A"}, {"id": "mc14", "q": "According to the lesson, which of the following is a piece of evidence that a person has been won for Christ?", "opts": ["Conviction of sin", "Anger", "Pride", "Isolation"], "ans": "A"}, {"id": "mc15", "q": "According to the lesson, what does soul winning mean?", "opts": ["Registering members", "Evangelizing a person and guiding them to accept Jesus as Lord", "Stirring emotions", "Sheep stealing"], "ans": "B"}, {"id": "mc16", "q": "According to Romans 6:23, salvation is described as what?", "opts": ["A reward for good works", "A gift of God", "A payment plan", "An inheritance only"], "ans": "B"}, {"id": "mc17", "q": "According to Titus 3:5, salvation is described as what kind of work?", "opts": ["A work of the law", "A work of regeneration", "A work of merit", "A work of tradition"], "ans": "B"}, {"id": "mc18", "q": "According to the lesson, which of the following is listed as part of \"what it costs\" to be a soul-winner?", "opts": ["Prayer", "Silence", "Isolation", "Avoidance"], "ans": "A"}, {"id": "mc19", "q": "What is the Biblical Foundation for \"Handling Objections\"?", "opts": ["2 Corinthians 6:2", "Joshua 24:15", "Isaiah 1:18", "Proverbs 27:1"], "ans": "A"}, {"id": "mc20", "q": "According to the lesson, what is the first step in \"breaking the ice\" with someone?", "opts": ["Debate them", "Make friends and show interest in their needs", "Avoid eye contact", "Quote many verses at once"], "ans": "B"}, {"id": "mc21", "q": "According to the lesson, how should the objection \"I am not ready\" be handled?", "opts": ["Ignore them", "Help them read the Bible more, since they need a foundation", "Argue with them", "End the conversation"], "ans": "B"}, {"id": "mc22", "q": "According to the lesson, what is the \"Prayer for Three\"?", "opts": ["Praying three times a day", "Praying for three unsaved people you know by name", "Praying with three church leaders", "Fasting for three days"], "ans": "B"}, {"id": "mc23", "q": "According to the lesson, what is an \"in-reach event\"?", "opts": ["A private prayer meeting", "A monthly casual gathering where the unsaved are invited for fellowship, fun, and food", "A church business meeting", "A leadership conference"], "ans": "B"}, {"id": "mc24", "q": "According to the lesson, which of the following is one of the \"three victories to win the war for a soul\"?", "opts": ["Win them to yourself", "Win them an argument", "Win them a prize", "Win them a title"], "ans": "A"}, {"id": "mc25", "q": "What is the Biblical Foundation for \"Christian Service 1: Definition & Examples\"?", "opts": ["John 13:1-16", "Acts 6:1-10", "Matthew 20:28", "1 Corinthians 9:19"], "ans": "A"}, {"id": "mc26", "q": "According to the lesson, which of the following describes service?", "opts": ["It is conditional", "It is unconditional; it expects nothing in return", "It is forced", "It is divided"], "ans": "B"}, {"id": "mc27", "q": "Which of the following is listed as a biblical example of a servant in the lesson?", "opts": ["Elisha", "Pharaoh", "Herod", "Nebuchadnezzar"], "ans": "A"}, {"id": "mc28", "q": "What is the Biblical Foundation for \"The Secret of Great Ministry\"?", "opts": ["Acts 6:1-10", "John 13:1-16", "Matthew 20:28", "1 Corinthians 9:19"], "ans": "A"}, {"id": "mc29", "q": "Whose ministry is analyzed in the lesson \"The Secret of Great Ministry\"?", "opts": ["Peter's", "Stephen's", "Paul's", "Joshua's"], "ans": "B"}, {"id": "mc30", "q": "According to the lesson, service in a great ministry is:", "opts": ["Optional", "An essential condition, not an option", "Only for certain people", "Irrelevant"], "ans": "B"}], "tf": [{"id": "tf1", "s": "Intercession means presenting a plea or request to God, generally on behalf of others.", "ans": true}, {"id": "tf2", "s": "According to the lesson, Abraham is not listed as a biblical example of intercession.", "ans": false}, {"id": "tf3", "s": "According to the lesson, prayer for a harvest of souls is one of the prayers that are \"never wasted.\"", "ans": true}, {"id": "tf4", "s": "According to the lesson, fasting and studying God's Word are described as unrelated to intercession.", "ans": false}, {"id": "tf5", "s": "According to Romans 8:26, the Holy Spirit helps us in our weaknesses when we do not know how to pray.", "ans": true}, {"id": "tf6", "s": "According to the lesson, soul winning means evangelizing a person and guiding them to accept Jesus as Lord of their life.", "ans": true}, {"id": "tf7", "s": "According to the lesson, conviction of sin is not one of the pieces of evidence that a person has been won for Christ.", "ans": false}, {"id": "tf8", "s": "According to the lesson, winning souls costs nothing in terms of time, prayer, or lifestyle.", "ans": false}, {"id": "tf9", "s": "According to the lesson, \"breaking the ice\" means creating a pleasant, friendly initial contact with someone.", "ans": true}, {"id": "tf10", "s": "According to the lesson, arguments should be encouraged when someone raises an objection to the gospel.", "ans": false}, {"id": "tf11", "s": "According to the lesson, the \"Prayer for Three\" involves praying for three unsaved people that you know.", "ans": true}, {"id": "tf12", "s": "According to the lesson, service is unconditional and expects nothing in return.", "ans": true}, {"id": "tf13", "s": "According to the lesson, Joshua is not listed as a biblical example of a servant.", "ans": false}, {"id": "tf14", "s": "According to the lesson, service is optional in a great ministry rather than essential.", "ans": false}, {"id": "tf15", "s": "According to the lesson, Stephen's ministry included great wonders and miraculous signs.", "ans": true}], "essay": [{"id": "es1", "prompt": "List and briefly explain two of the \"Prayers that are Never Wasted,\" covered in the lesson Victory through Prayer (Intercession 2).", "pts": 2, "key": "Any two of: prayer for revival in the church; prayer for God to send laborers into the fields; prayer for a harvest of souls; prayer for a particular individual to be saved; prayer for God to bless a nation; prayer for Satan to be curbed and defeated."}, {"id": "es2", "prompt": "According to the lesson on Soul Winning Strategies, list and briefly explain the three \"victories\" needed to win the war for a soul.", "pts": 3, "key": "Win them to you (genuine friendly relationship); Win them to your group/church (become part of the community); Win them to Christ (place faith in Jesus)."}]}, "sol3": {"title": "School of Leaders 3 — Final Exam", "subtitle": "Leadership — Lessons 1–10", "mc": [{"id": "mc1", "q": "According to the key verse in Lesson 1, believers are compared to:", "opts": ["The light of the world", "The salt of the earth", "The city on a hill", "A grain of wheat"], "ans": "B"}, {"id": "mc2", "q": "Who said, \"The image was always there, the only thing I did was remove some debris to discover it\"?", "opts": ["Cesar Castellanos", "Michelangelo", "John Maxwell", "Moses"], "ans": "B"}, {"id": "mc3", "q": "Which of the following is NOT listed under \"What is Leadership\" in Lesson 1?", "opts": ["Leading others", "Encouraging others", "Fostering personal development", "Preaching sermons"], "ans": "D"}, {"id": "mc4", "q": "According to Jeremiah 1:5, when did God set the prophet apart?", "opts": ["After he was born", "Before he was formed in the womb", "When he turned twelve", "After his baptism"], "ans": "B"}, {"id": "mc5", "q": "How many men did Jesus choose to be His apostles?", "opts": ["Seven", "Ten", "Twelve", "Seventy"], "ans": "C"}, {"id": "mc6", "q": "Which of the following is one of the elements listed under \"Recognize the Calling\" in Lesson 2?", "opts": ["Conviction", "Popularity", "Wealth", "Fame"], "ans": "A"}, {"id": "mc7", "q": "According to Galatians 5:22-23, which of these is NOT part of the fruit of the Spirit?", "opts": ["Patience", "Ambition", "Kindness", "Self-control"], "ans": "B"}, {"id": "mc8", "q": "Which temperament, according to Hippocrates, is described as \"a born leader but tends to get angry easily\"?", "opts": ["Sanguine", "Choleric", "Melancholic", "Phlegmatic"], "ans": "B"}, {"id": "mc9", "q": "According to Lesson 3, character is best described as:", "opts": ["Our inner uniqueness", "The external reflection of what we have accepted internally", "Our spiritual gifting", "Our natural talent"], "ans": "B"}, {"id": "mc10", "q": "Which of the following is listed in Lesson 4 as a feature that distinguishes the personality of the leader?", "opts": ["Enthusiastic", "Wealthy", "Famous", "Popular"], "ans": "A"}, {"id": "mc11", "q": "According to Lesson 4, what will bring a leader to \"a place of authority in the ministry\"?", "opts": ["Financial success", "Reflecting the fruit of the Spirit and knowing one's temperament", "Public speaking skill alone", "Higher education"], "ans": "B"}, {"id": "mc12", "q": "How many features that distinguish the personality of the leader are listed in Lesson 4?", "opts": ["Five", "Six", "Seven", "Eight"], "ans": "C"}, {"id": "mc13", "q": "According to the key verse in Lesson 5 (Luke 9:62), a person who looks back after putting his hand to the plow is:", "opts": ["Blessed", "Forgiven", "Not fit for service in the kingdom of God", "Rewarded"], "ans": "C"}, {"id": "mc14", "q": "Which of these is NOT listed in Lesson 5 as something a leader must be prepared to withstand?", "opts": ["Criticism", "Weariness", "Vacation", "Loneliness"], "ans": "C"}, {"id": "mc15", "q": "According to Lesson 5, what does the Lord promise to leaders who pay the price?", "opts": ["Fame and fortune", "Cities and nations, spiritual authority, and prosperity", "Immediate comfort", "Freedom from all trials"], "ans": "B"}, {"id": "mc16", "q": "According to the key verse in Lesson 6 (2 Peter 1:5), believers are told to make every effort to add to their faith:", "opts": ["Wealth", "Goodness", "Fame", "Popularity"], "ans": "B"}, {"id": "mc17", "q": "In the story told in Lesson 6, what did the violinist say to the girl who admired his performance?", "opts": ["\"I was born talented\"", "\"That is exactly what I did, I gave my life in order to play as I do\"", "\"Anyone can learn this\"", "\"Practice is not necessary\""], "ans": "B"}, {"id": "mc18", "q": "Which of the following is one of the principles of excellence listed in Lesson 6?", "opts": ["Excellence comes from God", "Excellence is optional", "Excellence requires no effort", "Excellence is only for pastors"], "ans": "A"}, {"id": "mc19", "q": "According to the key verse in Lesson 7 (1 Timothy 6:12), leaders are told to:", "opts": ["Avoid all conflict", "Fight the good fight of the faith", "Seek comfort", "Retire early"], "ans": "B"}, {"id": "mc20", "q": "Which biblical figure is described in Lesson 7 as an example of someone who let fear lead him to his own destruction?", "opts": ["David", "Moses", "Saul", "Samuel"], "ans": "C"}, {"id": "mc21", "q": "Which of the following is NOT listed in Lesson 7 as a danger in leadership?", "opts": ["Pride", "Murmuring", "Generosity", "Envy"], "ans": "C"}, {"id": "mc22", "q": "According to the key verse in Lesson 8 (Matthew 20:26), whoever wants to become great must be:", "opts": ["A ruler", "A servant", "Wealthy", "Educated"], "ans": "B"}, {"id": "mc23", "q": "According to John Maxwell's book referenced in Lesson 8, what is the lowest level of leadership?", "opts": ["Personality", "Position", "Production", "Human Development"], "ans": "B"}, {"id": "mc24", "q": "At the \"Personality\" level of leadership described in Lesson 8, people follow the leader because of:", "opts": ["His title", "What he has done for the organization", "Who he is and what he means to them", "Fear of punishment"], "ans": "C"}, {"id": "mc25", "q": "According to the key verse in Lesson 9 (Ephesians 4:15), believers are to grow up into Him by:", "opts": ["Speaking the truth in love", "Avoiding conflict", "Staying silent", "Seeking recognition"], "ans": "A"}, {"id": "mc26", "q": "According to Lesson 9, the preacher is compared to:", "opts": ["A soldier", "A channel through which the river of life flows", "A king", "A judge"], "ans": "B"}, {"id": "mc27", "q": "Which of these matches the recommended sermon outline in Lesson 9?", "opts": ["Title, Objective, Introduction, Text, Main Divisions, Conclusion, Application", "Title only", "Introduction and Conclusion only", "Text and Application only"], "ans": "A"}, {"id": "mc28", "q": "According to Lesson 10, the first step in \"Managing the Scriptures\" is to:", "opts": ["Memorize the whole Bible", "Select the key text based on the general topic", "Skip the context", "Choose a random verse"], "ans": "B"}, {"id": "mc29", "q": "Which of the following is one of the \"General Considerations for the Opening of the Message\" in Lesson 10?", "opts": ["Imitate another speaker", "Be yourself", "Speak as loud as possible", "Use complicated words"], "ans": "B"}, {"id": "mc30", "q": "According to Lesson 10, how should a leader speak while preaching?", "opts": ["In a natural way, with all their heart", "Only when angry", "In a foreign language", "As formally as possible"], "ans": "A"}], "tf": [{"id": "tf1", "s": "The key verse of Lesson 1 (Leadership) comes from Matthew 5:13.", "ans": true}, {"id": "tf2", "s": "According to Lesson 1, having your own team of twelve is NOT part of the ideal purpose of leadership.", "ans": false}, {"id": "tf3", "s": "God chose Moses to free His people from oppression in Egypt.", "ans": true}, {"id": "tf4", "s": "According to Lesson 2, sensitivity to the Holy Spirit is not necessary to recognize God's calling.", "ans": false}, {"id": "tf5", "s": "According to Lesson 3, the four basic temperaments were proposed by Hippocrates.", "ans": true}, {"id": "tf6", "s": "A Phlegmatic temperament is described in Lesson 3 as enthusiastic, vigorous, and athletic.", "ans": false}, {"id": "tf7", "s": "According to Lesson 4, perseverance is listed as a feature that distinguishes the personality of a leader.", "ans": true}, {"id": "tf8", "s": "Lesson 4 teaches that a leader's personality has nothing to do with the fruit of the Spirit.", "ans": false}, {"id": "tf9", "s": "According to Lesson 5, the key verse is taken from Luke 9:62.", "ans": true}, {"id": "tf10", "s": "According to Lesson 5, the Lord promises leaders that they will never face difficulties.", "ans": false}, {"id": "tf11", "s": "According to Lesson 6, external goals are what we are in God, while internal goals are what we do for God.", "ans": false}, {"id": "tf12", "s": "According to Lesson 7, pride is listed as one of the dangers in leadership.", "ans": true}, {"id": "tf13", "s": "According to Lesson 8 (citing John Maxwell), \"Production\" is a higher level of leadership than \"Permission.\"", "ans": true}, {"id": "tf14", "s": "According to Lesson 9, memorizing scriptures helps a leader handle the message with authority in public.", "ans": true}, {"id": "tf15", "s": "According to Lesson 10, a good speaker should try to imitate other speakers rather than being himself.", "ans": false}], "essay": [{"id": "es1", "prompt": "Explain in your own words what \"the price of leadership\" means, and name at least three things a leader must be prepared to withstand (Lesson 5).", "pts": 2, "key": "Anything of great value requires sacrifice; leaders must pay a price in personal/family areas. Must withstand: criticism, weariness, time/long-suffering, loneliness, difficult decisions, rejection (any three)."}, {"id": "es2", "prompt": "Describe John Maxwell's five levels of leadership as presented in Lesson 8, and explain what makes the \"Personality\" level different from the others.", "pts": 3, "key": "(1) Position — follow because they have to; (2) Permission — follow because they want to; (3) Production — follow because of what leader has done for org; (4) Human Development — follow because of what leader has done for them; (5) Personality — highest, follow because of who leader is. Personality level is based on character/relationship, not title, results, or position."}]}, "itel3": {"title": "ITEL Phase 3 — The Doctrine of Scriptures & The Doctrine of God", "subtitle": "Intensive Training for Emerging Leaders — Phase 3, Theology", "mc": [{"id": "mc1", "q": "The Greek word Biblia means:", "opts": ["Covenant", "Books", "Revelation", "Prophecy"], "ans": "B"}, {"id": "mc2", "q": "The Bible is composed of how many books?", "opts": ["27", "39", "66", "73"], "ans": "C"}, {"id": "mc3", "q": "Which of the following is the “Living Word”?", "opts": ["Moses", "Paul", "The Bible", "Jesus Christ"], "ans": "D"}, {"id": "mc4", "q": "Which is the permanent written form of God’s revelation?", "opts": ["Dreams", "Visions", "Scripture", "Tradition"], "ans": "C"}, {"id": "mc5", "q": "The Greek word Theopneustos means:", "opts": ["Holy writings", "God-breathed", "Divine authority", "Inspired teaching"], "ans": "B"}, {"id": "mc6", "q": "Which symbol describes the Word of God as giving direction in darkness?", "opts": ["Hammer", "Lamp", "Rod", "Sword"], "ans": "B"}, {"id": "mc7", "q": "The Bible was written over approximately:", "opts": ["100 years", "500 years", "1,000 years", "1,600 years"], "ans": "D"}, {"id": "mc8", "q": "What does the word “canon” mean?", "opts": ["Sacred book", "Measuring rod", "Inspired teaching", "Holy covenant"], "ans": "B"}, {"id": "mc9", "q": "Which church officially added the Apocrypha in 1546?", "opts": ["Eastern Orthodox Church", "Anglican Church", "Roman Catholic Church", "Lutheran Church"], "ans": "C"}, {"id": "mc10", "q": "According to Isaiah 40:8, what stands forever?", "opts": ["The Church", "Human wisdom", "The kingdom of Israel", "The Word of God"], "ans": "D"}, {"id": "mc11", "q": "The process where God communicates divine truth to man is called:", "opts": ["Illumination", "Revelation", "Inspiration", "Canonization"], "ans": "B"}, {"id": "mc12", "q": "The process by which divine truth was recorded without error is called:", "opts": ["Revelation", "Inspiration", "Illumination", "Interpretation"], "ans": "B"}, {"id": "mc13", "q": "The work of the Holy Spirit in helping believers understand Scripture is called:", "opts": ["Inspiration", "Illumination", "Revelation", "Canonization"], "ans": "B"}, {"id": "mc14", "q": "The doctrine teaching that the Bible is fully inspired down to the very words is called:", "opts": ["Verbal Plenary Inspiration", "Partial Inspiration", "Dynamic Inspiration", "Neo-Orthodox View"], "ans": "A"}, {"id": "mc15", "q": "The final authority for Christian faith and doctrine is:", "opts": ["Tradition", "Church councils", "The Bible", "Personal experience"], "ans": "C"}, {"id": "mc16", "q": "The Bible does not attempt to prove the existence of God; it simply:", "opts": ["Argues it", "Declares it", "Debates it", "Ignores it"], "ans": "B"}, {"id": "mc17", "q": "Belief in the existence of God is absolutely foundational to an understanding of the Bible and to life itself, according to:", "opts": ["Hebrews 11:6", "Genesis 1:1", "John 3:16", "Romans 8:28"], "ans": "A"}, {"id": "mc18", "q": "The Greek word “cosmos” means:", "opts": ["Order", "World", "Law", "Design"], "ans": "B"}, {"id": "mc19", "q": "The argument that looks at the world and argues from the law of cause and effect is the:", "opts": ["Teleological Argument", "Cosmological Argument", "Ontological Argument", "Moral Argument"], "ans": "B"}, {"id": "mc20", "q": "The argument from design and purpose is called the:", "opts": ["Cosmological Argument", "Teleological Argument", "Anthropological Argument", "Biological Argument"], "ans": "B"}, {"id": "mc21", "q": "The Greek word “anthropos” (used in the Anthropological Argument) means:", "opts": ["World", "Man", "Life", "Mind"], "ans": "B"}, {"id": "mc22", "q": "The argument that says man has an intuitive belief and knowledge of God's existence, apart from reasoning, is the:", "opts": ["Ontological Argument", "Moral Argument", "Biological Argument", "Historical Argument"], "ans": "A"}, {"id": "mc23", "q": "Man's inner sense of right and wrong, which the Bible calls the conscience, relates to the:", "opts": ["Biological Argument", "Moral Argument", "Historical Argument", "Christological Argument"], "ans": "B"}, {"id": "mc24", "q": "The Greek word “bios” means:", "opts": ["World", "Life", "Man", "Mind"], "ans": "B"}, {"id": "mc25", "q": "The argument stating that human history points to an unseen Hand guiding the nations is the:", "opts": ["Historical Argument", "Christological Argument", "Bibliological Argument", "Argument from Congruity"], "ans": "A"}, {"id": "mc26", "q": "Which argument states that Christ's virgin birth, sinless life, miracles, and resurrection are unexplainable apart from God?", "opts": ["Bibliological Argument", "Christological Argument", "Historical Argument", "Moral Argument"], "ans": "B"}, {"id": "mc27", "q": "The word “congruity” means:", "opts": ["Difference", "Confusion", "Agreement, harmony", "Doubt"], "ans": "C"}, {"id": "mc28", "q": "Pantheism is made up of the Greek words “pan” and “theos,” meaning:", "opts": ["One and God", "All and God", "Life and God", "Mind and God"], "ans": "B"}, {"id": "mc29", "q": "The belief that the universe and nature is the only God man can worship is called:", "opts": ["Hylozoism", "Idealism", "Materialistic Pantheism", "Philosophical Mysticism"], "ans": "C"}, {"id": "mc30", "q": "The view that holds that ultimate reality is of the nature of the mind is called:", "opts": ["Neutralism", "Idealism", "Hylozoism", "Pantheism"], "ans": "B"}], "tf": [{"id": "tf1", "s": "The Bible was written by only one human author.", "ans": false}, {"id": "tf2", "s": "Illumination refers to the Holy Spirit helping believers understand Scripture.", "ans": true}, {"id": "tf3", "s": "The Apocrypha was part of the original Hebrew canon.", "ans": false}, {"id": "tf4", "s": "The Bible contains fulfilled prophecies about Jesus Christ.", "ans": true}, {"id": "tf5", "s": "Revelation means the recording of divine truth without error.", "ans": false}, {"id": "tf6", "s": "The word “canon” means “measuring rod.”", "ans": true}, {"id": "tf7", "s": "The Roman Catholic Church officially added the Apocrypha to its Bible in 1546.", "ans": true}, {"id": "tf8", "s": "The Bible attempts to logically prove God's existence before declaring it.", "ans": false}, {"id": "tf9", "s": "According to Hebrews 11:1, nothing can be received or known of God unless one believes in His existence.", "ans": true}, {"id": "tf10", "s": "The Teleological Argument is the argument from design and purpose.", "ans": true}, {"id": "tf11", "s": "The Ontological Argument deals with man's intuitive knowledge of God, apart from reasoning.", "ans": true}, {"id": "tf12", "s": "Man's conscience, viewed by the Bible as God-given, relates to the Moral Argument.", "ans": true}, {"id": "tf13", "s": "Pantheism teaches that God is completely separate and distinct from nature.", "ans": false}, {"id": "tf14", "s": "Materialistic Pantheism holds to the eternity of matter and the spontaneous generation of life.", "ans": true}, {"id": "tf15", "s": "Idealism holds that ultimate reality is of the nature of matter.", "ans": false}], "essay": [{"id": "es1", "prompt": "Give two arguments for the existence of God, and briefly explain what each one argues.", "pts": 2, "key": "Any two of the ten arguments (Cosmological, Teleological, Anthropological, Ontological, Moral, Biological, Historical, Christological, Bibliological, Congruity) with a brief explanation."}, {"id": "es2", "prompt": "Explain why the Bible is considered the only authoritative written revelation of God.", "pts": 3, "key": "The Bible is God-breathed/inspired (2 Timothy 3:16), the only Scripture recognized as divinely inspired and inerrant, contains fulfilled prophecy, confirmed by the person and work of Jesus Christ; no other writing carries the same divine authority."}]}}
+;
+
+const EXAM_META = {
+  bbs:   { label: "Basic Bible Seminars — Final Examination" },
+  sol2:  { label: "School of Leaders 2 — Final Examination" },
+  sol3:  { label: "School of Leaders 3 — Final Exam" },
+  itel3: { label: "ITEL Phase 3 — Doctrine of Scriptures & God" }
+};
+
+let state = {
+  screen: "info",
+  student: { name: "", email: "", whatsapp: "", category: "" },
+  answers: {},
+  essayAnswers: {},
+  submitting: false,
+  submitError: "",
+  result: null
+};
+
+function el(html){
+  const t = document.createElement("template");
+  t.innerHTML = html.trim();
+  return t.content.firstElementChild;
+}
+
+function escapeHtml(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+
+function renderStepper(){
+  const steps = [
+    {k:"info", label:"Your details"},
+    {k:"exam", label:"Exam"},
+    {k:"review", label:"Review"},
+    {k:"submitted", label:"Submitted"}
+  ];
+  const order = ["info","exam","review","submitted"];
+  const curIdx = order.indexOf(state.screen);
+  const wrap = document.getElementById("stepper");
+  wrap.innerHTML = "";
+  steps.forEach((s, i) => {
+    const isActive = i === curIdx;
+    const isDone = i < curIdx;
+    const stepDiv = el(`<div class="step ${isActive ? "active" : ""} ${isDone ? "done" : ""}">
+      <div class="dot">${isDone ? "&#10003;" : i+1}</div>
+      <div class="label">${s.label}</div>
+      ${i < steps.length - 1 ? '<div class="rule"></div>' : ''}
+    </div>`);
+    wrap.appendChild(stepDiv);
+  });
+}
+
+function setScreen(scr){
+  state.screen = scr;
+  window.scrollTo({top:0, behavior:"smooth"});
+  render();
+}
+
+function render(){
+  renderStepper();
+  const app = document.getElementById("app");
+  app.innerHTML = "";
+  if (state.screen === "info") app.appendChild(renderInfoScreen());
+  else if (state.screen === "exam") app.appendChild(renderExamScreen());
+  else if (state.screen === "review") app.appendChild(renderReviewScreen());
+  else if (state.screen === "submitted") app.appendChild(renderSubmittedScreen());
+}
+
+// ---------- SCREEN 1: INFO ----------
+function renderInfoScreen(){
+  const c = el(`<div>
+    <h1 class="page-title">Before you begin</h1>
+    <p class="page-sub">Enter your details and choose the exam you're taking.</p>
+    <div class="field" id="f-name">
+      <label class="field-label">Full name</label>
+      <input type="text" id="in-name" placeholder="Your full name" value="${escapeHtml(state.student.name)}">
+      <div class="field-error-msg">Enter your full name.</div>
+    </div>
+    <div class="field" id="f-email">
+      <label class="field-label">Email address</label>
+      <input type="email" id="in-email" placeholder="name@example.com" value="${escapeHtml(state.student.email)}">
+      <div class="field-error-msg">Enter a valid email address.</div>
+    </div>
+    <div class="field" id="f-whatsapp">
+      <label class="field-label">WhatsApp number</label>
+      <input type="tel" id="in-whatsapp" placeholder="e.g. +968 9123 4567" value="${escapeHtml(state.student.whatsapp)}">
+      <div class="field-error-msg">Enter your WhatsApp number, with country code.</div>
+    </div>
+    <div class="field" id="f-category">
+      <label class="field-label">Exam category</label>
+      <select id="in-category">
+        <option value="">Choose an exam</option>
+        ${Object.keys(EXAM_META).map(k => `<option value="${k}" ${state.student.category===k?"selected":""}>${escapeHtml(EXAM_META[k].label)}</option>`).join("")}
+      </select>
+      <div class="field-error-msg">Choose which exam you're taking.</div>
+    </div>
+    <div class="btn-row">
+      <span></span>
+      <div class="right"><button class="btn" id="btn-start">Start exam</button></div>
+    </div>
+  </div>`);
+
+  c.querySelector("#btn-start").addEventListener("click", () => {
+    state.student.name = c.querySelector("#in-name").value.trim();
+    state.student.email = c.querySelector("#in-email").value.trim();
+    state.student.whatsapp = c.querySelector("#in-whatsapp").value.trim();
+    state.student.category = c.querySelector("#in-category").value;
+
+    let ok = true;
+    const setErr = (id, bad) => { c.querySelector(id).classList.toggle("error", bad); if(bad) ok = false; };
+    setErr("#f-name", state.student.name.length < 2);
+    setErr("#f-email", !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(state.student.email));
+    setErr("#f-whatsapp", state.student.whatsapp.replace(/[^0-9]/g,"").length < 7);
+    setErr("#f-category", !state.student.category);
+
+    if (!ok) return;
+    state.answers = {};
+    state.essayAnswers = {};
+    setScreen("exam");
+  });
+
+  return c;
+}
+
+// ---------- SCREEN 2: EXAM ----------
+function totalQuestionCount(exam){
+  return exam.mc.length + exam.tf.length + exam.essay.length;
+}
+function answeredCount(exam){
+  let n = 0;
+  exam.mc.forEach(q => { if (state.answers[q.id]) n++; });
+  exam.tf.forEach(q => { if (state.answers[q.id] !== undefined) n++; });
+  exam.essay.forEach(q => { if ((state.essayAnswers[q.id]||"").trim().length > 0) n++; });
+  return n;
+}
+
+function renderExamScreen(){
+  const exam = EXAMS[state.student.category];
+  const c = el(`<div>
+    <div class="exam-head">
+      <div class="kicker">Examinee: ${escapeHtml(state.student.name)}</div>
+      <h1 class="page-title">${escapeHtml(exam.title)}</h1>
+      <div class="meta">${escapeHtml(exam.subtitle)}</div>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-track"><div class="progress-fill" id="pf"></div></div>
+      <div class="progress-text"><span id="pt-answered"></span><span>Answer every question, then review before you submit.</span></div>
+    </div>
+    <div id="qbody"></div>
+    <div class="btn-row">
+      <button class="btn secondary" id="btn-back">Back</button>
+      <div class="right"><button class="btn" id="btn-review">Review answers</button></div>
+    </div>
+  </div>`);
+
+  const qbody = c.querySelector("#qbody");
+
+  qbody.appendChild(el(`<div class="part-title">Part I — Multiple choice <span class="points">(${exam.mc.length} points)</span></div>`));
+  qbody.appendChild(el(`<div class="part-instr">Choose the best answer for each question.</div>`));
+  exam.mc.forEach((q, idx) => {
+    const letters = ["A","B","C","D"];
+    const qDiv = el(`<div class="q">
+      <div class="qnum">Question ${idx+1} of 30</div>
+      <div class="qtext">${escapeHtml(q.q)}</div>
+      <div class="opts"></div>
+    </div>`);
+    const optsWrap = qDiv.querySelector(".opts");
+    q.opts.forEach((opt, i) => {
+      const letter = letters[i];
+      const selected = state.answers[q.id] === letter;
+      const optDiv = el(`<label class="opt ${selected?"selected":""}">
+        <input type="radio" name="${q.id}" value="${letter}" ${selected?"checked":""}>
+        <span class="otext"><span class="oletter">${letter}.</span> ${escapeHtml(opt)}</span>
+      </label>`);
+      optDiv.querySelector("input").addEventListener("change", () => {
+        state.answers[q.id] = letter;
+        optsWrap.querySelectorAll(".opt").forEach(o => o.classList.remove("selected"));
+        optDiv.classList.add("selected");
+        updateProgress(exam);
+      });
+      optsWrap.appendChild(optDiv);
+    });
+    qbody.appendChild(qDiv);
+  });
+
+  qbody.appendChild(el(`<div class="part-title">Part II — True or false <span class="points">(${exam.tf.length} points)</span></div>`));
+  qbody.appendChild(el(`<div class="part-instr">Mark each statement true or false.</div>`));
+  exam.tf.forEach((q, idx) => {
+    const qDiv = el(`<div class="q">
+      <div class="qnum">Statement ${idx+1} of 15</div>
+      <div class="qtext">${escapeHtml(q.s)}</div>
+      <div class="tf-row"></div>
+    </div>`);
+    const row = qDiv.querySelector(".tf-row");
+    [["True", true], ["False", false]].forEach(([label, val]) => {
+      const selected = state.answers[q.id] === val;
+      const optDiv = el(`<label class="opt ${selected?"selected":""}">
+        <input type="radio" name="${q.id}" value="${label}" ${selected?"checked":""}>
+        <span class="otext">${label}</span>
+      </label>`);
+      optDiv.querySelector("input").addEventListener("change", () => {
+        state.answers[q.id] = val;
+        row.querySelectorAll(".opt").forEach(o => o.classList.remove("selected"));
+        optDiv.classList.add("selected");
+        updateProgress(exam);
+      });
+      row.appendChild(optDiv);
+    });
+    qbody.appendChild(qDiv);
+  });
+
+  qbody.appendChild(el(`<div class="part-title">Part III — Short essay <span class="points">(${exam.essay.reduce((a,q)=>a+q.pts,0)} points)</span></div>`));
+  qbody.appendChild(el(`<div class="part-instr">Answer in complete sentences, in your own words. Your teacher will grade this part.</div>`));
+  exam.essay.forEach((q, idx) => {
+    const qDiv = el(`<div class="q essay">
+      <div class="qnum">Essay ${idx+1} of ${exam.essay.length}</div>
+      <div class="qtext">${escapeHtml(q.prompt)}</div>
+      <div class="ptshint">${q.pts} point${q.pts>1?"s":""}</div>
+      <textarea placeholder="Write your answer here...">${escapeHtml(state.essayAnswers[q.id]||"")}</textarea>
+    </div>`);
+    qDiv.querySelector("textarea").addEventListener("input", (e) => {
+      state.essayAnswers[q.id] = e.target.value;
+      updateProgress(exam);
+    });
+    qbody.appendChild(qDiv);
+  });
+
+  function updateProgress(exam){
+    const total = totalQuestionCount(exam);
+    const ans = answeredCount(exam);
+    c.querySelector("#pf").style.width = Math.round((ans/total)*100) + "%";
+    c.querySelector("#pt-answered").textContent = `${ans} of ${total} answered`;
+  }
+  updateProgress(exam);
+
+  c.querySelector("#btn-back").addEventListener("click", () => setScreen("info"));
+  c.querySelector("#btn-review").addEventListener("click", () => setScreen("review"));
+
+  return c;
+}
+
+// ---------- SCREEN 3: REVIEW ----------
+function renderReviewScreen(){
+  const exam = EXAMS[state.student.category];
+  const unanswered = totalQuestionCount(exam) - answeredCount(exam);
+  const c = el(`<div>
+    <h1 class="page-title">Review your answers</h1>
+    <p class="page-sub">Check everything before you submit. You can still go back and change an answer.</p>
+    ${unanswered > 0 ? `<div class="banner info"><span>&#9432;</span><span>You have ${unanswered} unanswered question${unanswered>1?"s":""}. You can still submit, but unanswered questions score zero.</span></div>` : ""}
+    <div id="rbody"></div>
+    <div class="btn-row">
+      <button class="btn secondary" id="btn-back">Back to exam</button>
+      <div class="right"><button class="btn" id="btn-submit">Submit exam</button></div>
+    </div>
+  </div>`);
+
+  const rbody = c.querySelector("#rbody");
+  const letters = ["A","B","C","D"];
+
+  rbody.appendChild(el(`<div class="part-title">Part I — Multiple choice</div>`));
+  exam.mc.forEach((q, idx) => {
+    const a = state.answers[q.id];
+    const ansText = a ? `${a}. ${q.opts[letters.indexOf(a)]}` : null;
+    rbody.appendChild(el(`<div class="review-item">
+      <div class="rqtext">${idx+1}. ${escapeHtml(q.q)}</div>
+      <div class="rans ${a?"":"unanswered"}">${a ? "Your answer: " + escapeHtml(ansText) : "Not answered"}</div>
+    </div>`));
+  });
+
+  rbody.appendChild(el(`<div class="part-title">Part II — True or false</div>`));
+  exam.tf.forEach((q, idx) => {
+    const a = state.answers[q.id];
+    rbody.appendChild(el(`<div class="review-item">
+      <div class="rqtext">${idx+1}. ${escapeHtml(q.s)}</div>
+      <div class="rans ${a===undefined?"unanswered":""}">${a===undefined ? "Not answered" : "Your answer: " + (a ? "True" : "False")}</div>
+    </div>`));
+  });
+
+  rbody.appendChild(el(`<div class="part-title">Part III — Short essay</div>`));
+  exam.essay.forEach((q, idx) => {
+    const a = (state.essayAnswers[q.id]||"").trim();
+    rbody.appendChild(el(`<div class="review-item">
+      <div class="rqtext">${idx+1}. ${escapeHtml(q.prompt)}</div>
+      <div class="rans ${a?"":"unanswered"}">${a ? escapeHtml(a) : "Not answered"}</div>
+    </div>`));
+  });
+
+  c.querySelector("#btn-back").addEventListener("click", () => setScreen("exam"));
+  c.querySelector("#btn-submit").addEventListener("click", () => submitExam(c));
+
+  return c;
+}
+
+// ---------- SCORING + SUBMIT ----------
+function scoreExam(exam){
+  const letters = ["A","B","C","D"];
+  let mcCorrect = 0, tfCorrect = 0;
+  const detail = { mc: [], tf: [], essay: [] };
+
+  exam.mc.forEach((q, idx) => {
+    const given = state.answers[q.id] || null;
+    const correct = given === q.ans;
+    if (correct) mcCorrect++;
+    detail.mc.push({
+      n: idx+1, question: q.q,
+      given: given ? `${given}. ${q.opts[letters.indexOf(given)]}` : "(not answered)",
+      correctAns: `${q.ans}. ${q.opts[letters.indexOf(q.ans)]}`,
+      isCorrect: correct
+    });
+  });
+
+  exam.tf.forEach((q, idx) => {
+    const given = state.answers[q.id];
+    const answered = given !== undefined;
+    const correct = answered && given === q.ans;
+    if (correct) tfCorrect++;
+    detail.tf.push({
+      n: idx+1, statement: q.s,
+      given: answered ? (given ? "True" : "False") : "(not answered)",
+      correctAns: q.ans ? "True" : "False",
+      isCorrect: correct
+    });
+  });
+
+  exam.essay.forEach((q, idx) => {
+    detail.essay.push({
+      n: idx+1, prompt: q.prompt, pts: q.pts,
+      given: (state.essayAnswers[q.id]||"").trim() || "(not answered)",
+      suggestedKey: q.key
+    });
+  });
+
+  const autoTotal = exam.mc.length + exam.tf.length;
+  const autoScore = mcCorrect + tfCorrect;
+  const essayPts = exam.essay.reduce((a,q)=>a+q.pts, 0);
+  const fullTotal = autoTotal + essayPts;
+
+  return { mcCorrect, tfCorrect, autoScore, autoTotal, essayPts, fullTotal, detail };
+}
+
+function buildEmailPlainText(exam, result){
+  const s = state.student;
+  let out = "";
+  out += `${exam.title}\n${exam.subtitle}\n\n`;
+  out += `Student: ${s.name}\nEmail: ${s.email}\nWhatsApp: ${s.whatsapp}\n\n`;
+  out += `AUTO-GRADED SCORE: ${result.autoScore} / ${result.autoTotal}  (Part I: ${result.mcCorrect}/${exam.mc.length}, Part II: ${result.tfCorrect}/${exam.tf.length})\n`;
+  out += `Essay (Part III, ${result.essayPts} pts): submitted for teacher review, not auto-graded.\n`;
+  out += `Maximum possible total: ${result.fullTotal} points\n\n`;
+  out += `----- PART I: MULTIPLE CHOICE -----\n`;
+  result.detail.mc.forEach(item => {
+    out += `${item.n}. ${item.question}\n   Student answer: ${item.given}\n   Correct answer: ${item.correctAns}\n   Result: ${item.isCorrect ? "Correct" : "Incorrect"}\n\n`;
+  });
+  out += `----- PART II: TRUE OR FALSE -----\n`;
+  result.detail.tf.forEach(item => {
+    out += `${item.n}. ${item.statement}\n   Student answer: ${item.given}\n   Correct answer: ${item.correctAns}\n   Result: ${item.isCorrect ? "Correct" : "Incorrect"}\n\n`;
+  });
+  out += `----- PART III: SHORT ESSAY (for teacher grading) -----\n`;
+  result.detail.essay.forEach(item => {
+    out += `${item.n}. (${item.pts} pts) ${item.prompt}\n   Student answer: ${item.given}\n   Suggested key points: ${item.suggestedKey}\n\n`;
+  });
+  return out;
+}
+
+function submitExam(container){
+  if (state.submitting) return;
+  const exam = EXAMS[state.student.category];
+  const result = scoreExam(exam);
+  state.result = result;
+  state.submitting = true;
+  state.submitError = "";
+
+  const btn = container.querySelector("#btn-submit");
+  if (btn){ btn.disabled = true; btn.textContent = "Submitting..."; }
+
+  const payload = {
+    student: state.student,
+    examKey: state.student.category,
+    examTitle: exam.title,
+    teacherEmail: CONFIG.TEACHER_EMAIL,
+    autoScore: result.autoScore,
+    autoTotal: result.autoTotal,
+    essayPts: result.essayPts,
+    fullTotal: result.fullTotal,
+    mcCorrect: result.mcCorrect,
+    tfCorrect: result.tfCorrect,
+    submittedAt: new Date().toISOString(),
+    reportText: buildEmailPlainText(exam, result)
+  };
+
+  const finish = (ok, errMsg) => {
+    state.submitting = false;
+    state.submitError = ok ? "" : (errMsg || "Could not reach the server.");
+    setScreen("submitted");
+  };
+
+  if (!CONFIG.SCRIPT_URL || CONFIG.SCRIPT_URL.indexOf("PASTE_YOUR") === 0){
+    finish(false, "The email service isn't configured yet. Ask your administrator to finish setup.");
+    return;
+  }
+
+  fetch(CONFIG.SCRIPT_URL, {
+    method: "POST",
+    mode: "no-cors",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(payload)
+  }).then(() => {
+    finish(true);
+  }).catch(() => {
+    finish(false, "Your device could not reach the server. Check your internet connection and try again.");
+  });
+}
+
+// ---------- SCREEN 4: SUBMITTED ----------
+function renderSubmittedScreen(){
+  const exam = EXAMS[state.student.category];
+  const r = state.result;
+  const c = el(`<div class="submitted-center">
+    <div class="seal">
+      <div class="sn">${r ? r.autoScore : "--"}/${r ? r.autoTotal : "--"}</div>
+      <div class="sl">AUTO-GRADED</div>
+    </div>
+    <h1 class="page-title">${state.submitError ? "Submitted with a problem" : "Exam submitted"}</h1>
+    <p>Thank you, ${escapeHtml(state.student.name)}. Your responses to <strong>${escapeHtml(exam.title)}</strong> have been recorded.</p>
+    ${state.submitError
+      ? `<div class="banner error" style="text-align:left"><span>&#9888;</span><span>${escapeHtml(state.submitError)} Please use the "Download a copy" button below and send it to your teacher directly.</span></div>`
+      : `<div class="banner success" style="text-align:left"><span>&#10003;</span><span>A copy of your questions, answers, correct answers, and score has been sent to your email and to your teacher.</span></div>`}
+    <div class="summary-box">
+      <div class="stat"><div class="n">${r ? r.mcCorrect : "-"}/${exam.mc.length}</div><div class="l">Multiple choice</div></div>
+      <div class="stat"><div class="n">${r ? r.tfCorrect : "-"}/${exam.tf.length}</div><div class="l">True / false</div></div>
+      <div class="stat warn"><div class="n">${r ? r.essayPts : "-"}</div><div class="l">Essay (pending review)</div></div>
+    </div>
+    <div class="btn-row" style="justify-content:center">
+      <button class="btn secondary" id="btn-download">Download a copy</button>
+      <button class="btn" id="btn-restart">Take another exam</button>
+    </div>
+  </div>`);
+
+  c.querySelector("#btn-download").addEventListener("click", () => {
+    const text = buildEmailPlainText(exam, r);
+    const blob = new Blob([text], {type: "text/plain"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${state.student.category}-${state.student.name.replace(/\s+/g,"_")}-result.txt`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  });
+
+  c.querySelector("#btn-restart").addEventListener("click", () => {
+    state = { screen:"info", student:{name:"",email:"",whatsapp:"",category:""}, answers:{}, essayAnswers:{}, submitting:false, submitError:"", result:null };
+    render();
+  });
+
+  return c;
+}
+
+render();
+</script>
+</body>
+</html>
